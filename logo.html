@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medixo AI – Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+:root {
+--neon-green: #21d192;
+--deep-blue: #021024;
+--accent-glow: rgba(33, 209, 146, 0.4);
+--glass: rgba(255, 255, 255, 0.05);
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:#021024;
+color:white;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+overflow:hidden;
+}
+
+/* BACKGROUND */
+
+.bg-animate{
+position:fixed;
+width:100%;
+height:100%;
+z-index:-2;
+background:radial-gradient(circle at center,#0a2a4d 0%,#021024 100%);
+}
+
+.sticker{
+position:absolute;
+font-size:26px;
+opacity:.25;
+filter:drop-shadow(0 0 8px var(--neon-green));
+animation:float 8s infinite ease-in-out;
+pointer-events:none;
+}
+
+@keyframes float{
+0%,100%{transform:translate(0,0) rotate(0deg);}
+33%{transform:translate(10px,-20px) rotate(10deg);}
+66%{transform:translate(-10px,10px) rotate(-5deg);}
+}
+
+/* AUTH */
+
+.auth-container{
+width:100%;
+max-width:380px;
+padding:20px;
+z-index:10;
+}
+
+.auth-card{
+background:var(--glass);
+backdrop-filter:blur(25px);
+border-radius:30px;
+padding:40px 30px;
+border:1px solid rgba(255,255,255,.1);
+box-shadow:0 20px 50px rgba(0,0,0,.5);
+overflow:hidden;
+}
+
+#signup-form{
+padding:28px 25px;
+}
+
+.logo-area{
+color:var(--neon-green);
+font-weight:600;
+font-size:26px;
+text-align:center;
+margin-bottom:25px;
+}
+
+.form-group{
+margin-bottom:18px;
+}
+
+label{
+font-size:10px;
+color:var(--neon-green);
+text-transform:uppercase;
+letter-spacing:1.5px;
+margin-left:5px;
+display:block;
+margin-bottom:5px;
+}
+
+input{
+width:100%;
+padding:12px 18px;
+background:rgba(0,0,0,.3);
+border:1px solid rgba(255,255,255,.1);
+border-radius:12px;
+color:white;
+font-size:13px;
+outline:none;
+transition:.4s;
+}
+
+input:focus{
+border-color:var(--neon-green);
+background:rgba(33,209,146,.05);
+transform:translateX(5px);
+}
+
+.btn-auth{
+width:100%;
+padding:14px;
+background:var(--neon-green);
+color:var(--deep-blue);
+border:none;
+border-radius:12px;
+font-weight:600;
+cursor:pointer;
+margin-top:10px;
+transition:.4s;
+}
+
+.btn-auth:hover{
+box-shadow:0 0 25px var(--accent-glow);
+}
+
+.hidden{
+display:none;
+}
+
+.grid-2{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+
+.full{
+grid-column:span 2;
+}
+
+.switch-link{
+text-align:center;
+font-size:12px;
+margin-top:25px;
+color:#88a;
+}
+
+.switch-link a{
+color:var(--neon-green);
+text-decoration:none;
+font-weight:600;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="bg-animate"></div>
+
+<div class="sticker" style="top:10%; left:10%;">🧬</div>
+<div class="sticker" style="top:20%; right:15%;">💊</div>
+<div class="sticker" style="top:50%; left:5%;">🩺</div>
+<div class="sticker" style="top:40%; right:5%;">🔬</div>
+<div class="sticker" style="bottom:10%; left:15%;">🧪</div>
+<div class="sticker" style="bottom:15%; right:10%;">🩹</div>
+
+<div class="auth-container" id="auth-ui">
+
+<!-- LOGIN -->
+
+<div id="login-form" class="auth-card">
+
+<div class="logo-area">Login</div>
+
+<form onsubmit="loginUser(event)">
+
+<div class="form-group">
+<label>Email</label>
+<input id="loginEmail" type="text" placeholder="user@email.com" required>
+</div>
+
+<div class="form-group">
+<label>Password</label>
+<input type="password" placeholder="Enter password" required>
+</div>
+
+<button type="submit" class="btn-auth">Login</button>
+
+</form>
+
+<div class="switch-link">
+New User? <a href="#" onclick="switchForm()">Create Account</a>
+</div>
+
+</div>
+
+<!-- SIGNUP -->
+
+<div id="signup-form" class="auth-card hidden">
+
+<div class="logo-area">Sign Up</div>
+
+<form class="grid-2">
+
+<div class="form-group full">
+<label>Full Name</label>
+<input type="text" placeholder="John Doe">
+</div>
+
+<div class="form-group">
+<label>Email</label>
+<input type="email" placeholder="example@email.com">
+</div>
+
+<div class="form-group">
+<label>Phone</label>
+<input type="text" placeholder="Phone number">
+</div>
+
+<div class="form-group">
+<label>Age</label>
+<input type="number" placeholder="Age">
+</div>
+
+<div class="form-group">
+<label>Blood Group</label>
+<input type="text" placeholder="O+, A-, B+">
+</div>
+
+<div class="form-group full">
+<label>Allergies</label>
+<input type="text" placeholder="Dust, Pollen">
+</div>
+
+<div class="form-group">
+<label>Password</label>
+<input type="password" placeholder="Create password">
+</div>
+
+<div class="form-group">
+<label>Confirm</label>
+<input type="password" placeholder="Confirm password">
+</div>
+
+<button type="submit" class="btn-auth full">Register</button>
+
+</form>
+
+<div class="switch-link">
+Already have account? <a href="#" onclick="switchForm()">Login</a>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function switchForm(){
+
+const login=document.getElementById('login-form');
+const signup=document.getElementById('signup-form');
+
+login.classList.toggle('hidden');
+signup.classList.toggle('hidden');
+
+}
+
+document.addEventListener('mousemove',(e)=>{
+
+const x=(window.innerWidth/2-e.pageX)/50;
+const y=(window.innerHeight/2-e.pageY)/50;
+
+const card=document.querySelector('.auth-card:not(.hidden)');
+if(card)card.style.transform=`rotateY(${x}deg) rotateX(${y}deg)`;
+
+});
+
+function loginUser(e){
+
+e.preventDefault();
+
+const email=document.getElementById("loginEmail").value;
+
+const user={
+name:email.split("@")[0],
+email:email
+};
+
+localStorage.setItem("medixoUser",JSON.stringify(user));
+
+window.location.href="work.html";
+
+}
+
+</script>
+
+</body>
+</html>

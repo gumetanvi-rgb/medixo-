@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Medixo Medicine Reminder</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#021024,#0a2a4d);
+color:white;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+overflow:hidden;
+}
+
+/* REMINDER CARD */
+
+.reminder-container{
+width:400px;
+background:rgba(255,255,255,0.05);
+padding:35px;
+border-radius:20px;
+border:1px solid #21d192;
+backdrop-filter:blur(10px);
+text-align:center;
+z-index:2;
+}
+
+.reminder-container h2{
+color:#7cffc4;
+margin-bottom:25px;
+}
+
+.reminder-container input{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:none;
+border-radius:8px;
+background:rgba(255,255,255,0.1);
+color:white;
+outline:none;
+}
+
+.btn{
+width:100%;
+padding:12px;
+border:none;
+border-radius:30px;
+background:#21d192;
+color:black;
+font-weight:600;
+cursor:pointer;
+margin-top:10px;
+}
+
+.btn:hover{
+background:#7cffc4;
+}
+
+/* Reminder List */
+
+.reminder-list{
+margin-top:20px;
+list-style:none;
+}
+
+.reminder-item{
+background:rgba(33,209,146,0.1);
+padding:12px;
+border-radius:10px;
+margin-bottom:10px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-left:4px solid #21d192;
+}
+
+.delete-btn{
+background:#ff4d4d;
+border:none;
+color:white;
+padding:5px 8px;
+border-radius:5px;
+cursor:pointer;
+}
+
+/* STICKERS */
+
+.sticker{
+position:absolute;
+font-size:32px;
+opacity:0.7;
+animation:float 6s ease-in-out infinite;
+}
+
+@keyframes float{
+0%{transform:translateY(0px);}
+50%{transform:translateY(-15px);}
+100%{transform:translateY(0px);}
+}
+
+.s1{top:120px; left:80px;}
+.s2{top:200px; right:120px;}
+.s3{top:350px; left:150px;}
+.s4{bottom:180px; right:200px;}
+.s5{bottom:120px; left:120px;}
+.s6{top:300px; right:300px;}
+.s7{top:150px; right:400px;}
+.s8{bottom:200px; right:80px;}
+.s9{bottom:150px; left:300px;}
+.s10{top:420px; right:500px;}
+.s11{top:100px; left:300px;}
+.s12{bottom:100px; right:350px;}
+.s13{top:250px; left:500px;}
+.s14{bottom:250px; left:450px;}
+
+</style>
+</head>
+
+<body>
+
+<div class="reminder-container">
+
+<h2>Medicine Reminder</h2>
+
+<input type="text" id="medName" placeholder="Medicine Name">
+<input type="date" id="medDate">
+<input type="time" id="medTime">
+
+<button class="btn" onclick="addReminder()">Add Reminder</button>
+
+<ul id="reminderList" class="reminder-list"></ul>
+
+</div>
+
+<!-- Stickers -->
+
+<div class="sticker s1">🩺</div>
+<div class="sticker s2">💊</div>
+<div class="sticker s3">💉</div>
+<div class="sticker s4">🩹</div>
+<div class="sticker s5">✂️</div>
+<div class="sticker s6">🌡</div>
+<div class="sticker s7">🧬</div>
+<div class="sticker s8">🧪</div>
+<div class="sticker s9">🦠</div>
+<div class="sticker s10">🍯</div>
+<div class="sticker s11">🏥</div>
+<div class="sticker s12">🧫</div>
+<div class="sticker s13">💚</div>
+<div class="sticker s14">⚕️</div>
+
+<script>
+
+let reminders=[];
+
+function addReminder(){
+
+const name=document.getElementById("medName").value;
+const date=document.getElementById("medDate").value;
+const time=document.getElementById("medTime").value;
+
+if(!name || !date || !time){
+alert("Please fill all fields");
+return;
+}
+
+const reminder={
+id:Date.now(),
+name,
+date,
+time
+};
+
+reminders.push(reminder);
+updateUI();
+
+document.getElementById("medName").value="";
+}
+
+function updateUI(){
+
+const list=document.getElementById("reminderList");
+list.innerHTML="";
+
+reminders.forEach(r=>{
+
+const li=document.createElement("li");
+
+li.className="reminder-item";
+
+li.innerHTML=`
+<div>
+<strong>${r.name}</strong><br>
+<small>${r.date} at ${r.time}</small>
+</div>
+
+<button class="delete-btn" onclick="deleteReminder(${r.id})">
+Delete
+</button>
+`;
+
+list.appendChild(li);
+
+});
+
+}
+
+function deleteReminder(id){
+reminders=reminders.filter(r=>r.id!==id);
+updateUI();
+}
+
+</script>
+
+</body>
+</html>

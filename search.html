@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medixo – Simplified Results</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* CSS REFINED FOR PROFESSIONAL FINISH */
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+        body {
+            background: linear-gradient(135deg,#021024,#0a2a4d);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .sticker { position: absolute; font-size: 32px; opacity: 0.15; animation: float 6s ease-in-out infinite; z-index: 0; }
+        @keyframes float { 0%, 100% {transform:translateY(0)} 50% {transform:translateY(-20px)} }
+        .s1 { top: 10%; left: 10%; }
+        .s2 { top: 20%; right: 15%; }
+        .s3 { bottom: 15%; left: 12%; }
+        .s4 { bottom: 10%; right: 10%; }
+
+        .container { max-width: 800px; width: 100%; z-index: 10; }
+        .title { text-align: center; font-size: 36px; color: #7cffc4; margin-bottom: 30px; font-weight: 600; }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.07);
+            padding: 35px;
+            border-radius: 25px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(124, 255, 196, 0.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .card h2 { color: #7cffc4; margin-bottom: 25px; border-bottom: 1px solid rgba(124, 255, 196, 0.2); padding-bottom: 10px; text-transform: capitalize; }
+        
+        .info-section { margin-bottom: 22px; line-height: 1.6; font-size: 15px; color: #e0f2ea; border-left: 3px solid rgba(33, 209, 146, 0.3); padding-left: 15px; }
+        .info-section strong { color: #7cffc4; display: block; margin-bottom: 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; }
+
+        .disclaimer {
+            margin-top: 30px;
+            padding: 18px;
+            background: rgba(255, 124, 124, 0.1);
+            border-radius: 12px;
+            font-size: 12px;
+            color: #ffbaba;
+            border: 1px solid rgba(255, 124, 124, 0.2);
+            line-height: 1.4;
+        }
+
+        .loading-spinner { text-align: center; font-size: 22px; color: #7cffc4; }
+
+        .btn-group { display: flex; flex-direction: column; gap: 12px; margin-top: 30px; }
+        .btn-row { display: flex; gap: 12px; width: 100%; }
+        
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border-radius: 30px;
+            border: none;
+            background: #21d192;
+            color: #021024;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+            text-decoration: none;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn:hover { background: #7cffc4; transform: translateY(-2px); }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: white; }
+        .btn-speak { background: #ff4d4d; color: white; width: 100%; margin-top: 10px;}
+        .btn-speak:hover { background: #ff1a1a; box-shadow: 0 0 15px rgba(255, 77, 77, 0.3); }
+    </style>
+</head>
+<body>
+
+    <div class="sticker s1">💊</div>
+    <div class="sticker s2">🩺</div>
+    <div class="sticker s3">💉</div>
+    <div class="sticker s4">🏥</div>
+
+    <div class="container">
+        <h1 class="title">Medical Guide</h1>
+
+        <div id="loading" class="loading-spinner">
+            🔍 AI is analyzing the medicine data...
+        </div>
+
+        <div id="resultCard" class="card" style="display:none;">
+            <h2 id="medNameDisplay">Medicine Name</h2>
+            
+            <div class="info-section">
+                <strong>Main Purpose:</strong>
+                <span id="purpose"></span>
+            </div>
+
+            <div class="info-section">
+                <strong>Dosage & Use:</strong>
+                <span id="how"></span>
+            </div>
+
+            <div class="info-section">
+                <strong>Safety Warnings:</strong>
+                <span id="warn"></span>
+            </div>
+
+            <div class="info-section">
+                <strong>Possible Side Effects:</strong>
+                <span id="side"></span>
+            </div>
+
+            <div class="info-section">
+                <strong>Generic Alternative:</strong>
+                <span id="alt"></span>
+            </div>
+
+            <div class="disclaimer">
+                <strong>⚠️ AI Medical Disclaimer:</strong> This simplified information is provided by Medixo AI using FDA data. This is for educational use only. Always consult a certified doctor before taking any medication.
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-speak" id="speakBtn" onclick="toggleSpeech()">
+                    🔊 Listen to Results
+                </button>
+                
+                <div class="btn-row">
+                    <a href="index.html" class="btn btn-secondary">← Search Another</a>
+                    <button class="btn" onclick="openSource()">Verify on Mayo Clinic</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_API = "https://api.fda.gov/drug/label.json?search=";
+        let speechSynth = window.speechSynthesis;
+        let isSpeaking = false;
+
+        const localDB = {
+            "nimesulide": {
+                brand: "Nimesulide (Nicip)",
+                purpose: "Mainly used for acute pain, fever, and osteoarthritis. It is a potent painkiller and anti-inflammatory drug.",
+                how: "Take as prescribed by your doctor, usually after a meal to prevent stomach upset. Limit use to the shortest duration possible.",
+                warn: "Known risk of liver toxicity. Not recommended for children under 12. Use with caution if you have kidney or heart issues.",
+                side: "Dizziness, nausea, stomach pain, or dark urine (contact a doctor if this occurs).",
+                alt: "Paracetamol or Ibuprofen"
+            }
+        };
+
+        const simpleMap = [
+            { reg: /analgesic/gi, word: "painkiller" },
+            { reg: /antipyretic/gi, word: "fever reducer" },
+            { reg: /hypertension/gi, word: "high blood pressure" },
+            { reg: /orally/gi, word: "by mouth" },
+            { reg: /contraindicated/gi, word: "DO NOT use" },
+            { reg: /adverse reactions/gi, word: "side effects" },
+            { reg: /indications/gi, word: "uses" }
+        ];
+
+        function simplify(text) {
+            if (!text) return "Please consult a healthcare professional.";
+            let cleanText = Array.isArray(text) ? text[0] : text;
+            
+            // Clean up standard FDA jargon
+            simpleMap.forEach(item => { cleanText = cleanText.replace(item.reg, item.word); });
+            
+            // Limit length for better readability on cards
+            return cleanText.length > 500 ? cleanText.substring(0, 500) + "..." : cleanText;
+        }
+
+        function toggleSpeech() {
+            const btn = document.getElementById("speakBtn");
+            if (isSpeaking) {
+                speechSynth.cancel();
+                isSpeaking = false;
+                btn.innerHTML = "🔊 Listen to Results";
+            } else {
+                const name = document.getElementById("medNameDisplay").innerText;
+                const purpose = document.getElementById("purpose").innerText;
+                const warn = document.getElementById("warn").innerText;
+                const fullText = `Medicine: ${name}. Purpose: ${purpose}. Important warning: ${warn}`;
+                
+                const utterance = new SpeechSynthesisUtterance(fullText);
+                utterance.rate = 0.9;
+                utterance.onend = () => {
+                    isSpeaking = false;
+                    btn.innerHTML = "🔊 Listen to Results";
+                };
+                speechSynth.speak(utterance);
+                isSpeaking = true;
+                btn.innerHTML = "🛑 Stop Listening";
+            }
+        }
+
+        async function fetchMedData() {
+            const params = new URLSearchParams(window.location.search);
+            let rawQuery = params.get("medicine") || "";
+            
+            // Refined cleaning for voice transcripts (removes "search for", "find", etc.)
+            let query = rawQuery.toLowerCase()
+                                .replace(/search for|find|tell me about|what is/g, '')
+                                .replace(/[0-9]/g, '')
+                                .trim();
+
+            const aliases = {
+                "dolo": "acetaminophen",
+                "calpol": "acetaminophen",
+                "paracetamol": "acetaminophen",
+                "crocin": "acetaminophen",
+                "panadol": "acetaminophen",
+                "nicip": "nimesulide",
+                "disprin": "aspirin"
+            };
+
+            if (aliases[query]) { query = aliases[query]; }
+
+            if (!query) {
+                document.getElementById("loading").innerText = "No medicine detected. Please try again.";
+                return;
+            }
+
+            // Check Local Database First
+            if (localDB[query]) {
+                displayData(localDB[query], true);
+                return;
+            }
+
+            // Fetch from FDA API
+            try {
+                let response = await fetch(`${BASE_API}openfda.brand_name:"${query}"&limit=1`);
+                let data = await response.json();
+
+                if (!data.results) {
+                    response = await fetch(`${BASE_API}openfda.generic_name:"${query}"&limit=1`);
+                    data = await response.json();
+                }
+
+                if (data.results) {
+                    const drug = data.results[0];
+                    const formattedData = {
+                        brand: drug.openfda?.brand_name?.[0] || query,
+                        purpose: drug.purpose || drug.indications_and_usage,
+                        how: drug.dosage_and_administration || "Follow doctor's instructions.",
+                        warn: drug.warnings || "Consult a professional medical guide.",
+                        side: drug.adverse_reactions || "General side effects like nausea or drowsiness.",
+                        alt: drug.openfda?.generic_name?.[0] || "N/A"
+                    };
+                    displayData(formattedData, false);
+                } else {
+                    throw new Error("No results");
+                }
+            } catch (err) {
+                document.getElementById("loading").innerHTML = `
+                    <div style="color:#ff7c7c;">
+                        <p>Sorry, we couldn't find details for "${rawQuery}".</p>
+                        <br><a href="index.html" class="btn">Try a different name</a>
+                    </div>`;
+            }
+        }
+
+        function displayData(data, isLocal) {
+            document.getElementById("medNameDisplay").innerText = data.brand;
+            document.getElementById("purpose").innerText = isLocal ? data.purpose : simplify(data.purpose);
+            document.getElementById("how").innerText = isLocal ? data.how : simplify(data.how);
+            document.getElementById("warn").innerText = isLocal ? data.warn : simplify(data.warn);
+            document.getElementById("side").innerText = isLocal ? data.side : simplify(data.side);
+            document.getElementById("alt").innerText = data.alt;
+
+            document.getElementById("loading").style.display = "none";
+            document.getElementById("resultCard").style.display = "block";
+        }
+
+        function openSource() {
+            const name = document.getElementById("medNameDisplay").innerText;
+            window.open(`https://www.google.com/search?q=${encodeURIComponent(name)}+uses+mayoclinic`, '_blank');
+        }
+
+        // Start fetch on page load
+        window.onload = fetchMedData;
+    </script>
+</body>
+</html>

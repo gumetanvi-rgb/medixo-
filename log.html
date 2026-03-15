@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medixo AI – Neural Auth</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+--neon-green: #21d192;
+--deep-blue: #021024;
+--accent-glow: rgba(33, 209, 146, 0.4);
+--glass: rgba(255, 255, 255, 0.05);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+background:#021024;
+color:white;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+overflow:hidden;
+}
+
+/* INTRO */
+#intro-overlay{
+position:fixed;
+top:0;left:0;width:100%;height:100%;
+background:#021024;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+z-index:100;
+}
+
+.intro-wrapper{
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:15px;
+}
+
+.intro-title{
+font-size:42px;
+font-weight:600;
+color:var(--neon-green);
+letter-spacing:8px;
+opacity:0;
+transform:translateY(-20px);
+animation:fadeInDown .8s forwards .5s;
+}
+
+.heart-line{
+width:300px;
+fill:none;
+stroke:var(--neon-green);
+stroke-width:3;
+stroke-dasharray:1000;
+stroke-dashoffset:1000;
+animation:ecg-ai 2s forwards cubic-bezier(.4,0,.2,1) 1s;
+filter:drop-shadow(0 0 10px var(--neon-green));
+}
+
+@keyframes fadeInDown{
+to{opacity:1;transform:translateY(0);}
+}
+
+@keyframes ecg-ai{
+to{stroke-dashoffset:0;}
+}
+
+.bg-animate{
+position:fixed;
+width:100%;
+height:100%;
+z-index:-2;
+background:radial-gradient(circle at center,#0a2a4d 0%,#021024 100%);
+}
+
+.sticker{
+position:absolute;
+font-size:26px;
+opacity:.25;
+filter:drop-shadow(0 0 8px var(--neon-green));
+animation:float 8s infinite ease-in-out;
+pointer-events:none;
+}
+
+@keyframes float{
+0%,100%{transform:translate(0,0) rotate(0deg);}
+33%{transform:translate(10px,-20px) rotate(10deg);}
+66%{transform:translate(-10px,10px) rotate(-5deg);}
+}
+
+/* AUTH CARD */
+.auth-container{
+width:100%;
+max-width:380px;
+padding:20px;
+z-index:10;
+visibility:hidden;
+}
+
+.auth-card{
+background:var(--glass);
+backdrop-filter:blur(25px);
+border-radius:30px;
+padding:40px 30px;
+border:1px solid rgba(255,255,255,.1);
+box-shadow:0 20px 50px rgba(0,0,0,.5);
+overflow:hidden;
+}
+
+.stagger{
+opacity:0;
+transform:translateY(20px) skewY(2deg);
+transition:all .6s cubic-bezier(.23,1,.32,1);
+}
+
+.reveal .stagger{
+opacity:1;
+transform:translateY(0) skewY(0deg);
+}
+
+.logo-area{
+color:var(--neon-green);
+font-weight:600;
+font-size:26px;
+text-align:center;
+margin-bottom:25px;
+}
+
+.form-group{margin-bottom:18px;}
+
+label{
+font-size:10px;
+color:var(--neon-green);
+text-transform:uppercase;
+letter-spacing:1.5px;
+margin-left:5px;
+display:block;
+margin-bottom:5px;
+}
+
+input{
+width:100%;
+padding:12px 18px;
+background:rgba(0,0,0,.3);
+border:1px solid rgba(255,255,255,.1);
+border-radius:12px;
+color:white;
+font-size:13px;
+outline:none;
+transition:.4s;
+}
+
+input:focus{
+border-color:var(--neon-green);
+background:rgba(33,209,146,.05);
+transform:translateX(5px);
+}
+
+.btn-auth{
+width:100%;
+padding:14px;
+background:var(--neon-green);
+color:var(--deep-blue);
+border:none;
+border-radius:12px;
+font-weight:600;
+cursor:pointer;
+margin-top:10px;
+transition:.4s;
+}
+
+.btn-auth:hover{box-shadow:0 0 25px var(--accent-glow);}
+
+.hidden{display:none;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.full{grid-column:span 2;}
+
+.switch-link{
+text-align:center;
+font-size:12px;
+margin-top:25px;
+color:#88a;
+}
+
+.switch-link a{
+color:var(--neon-green);
+text-decoration:none;
+font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<div id="intro-overlay">
+<div class="intro-wrapper">
+<div class="intro-title">MEDIXO</div>
+<svg class="heart-line" viewBox="0 0 300 100">
+<path d="M0,50 L50,50 L60,20 L75,80 L90,50 L140,50 L150,10 L170,90 L190,50 L240,50 L250,30 L265,70 L280,50 L300,50"/>
+</svg>
+</div>
+</div>
+
+<div class="bg-animate"></div>
+
+<div class="sticker" style="top:10%; left:10%;">🧬</div>
+<div class="sticker" style="top:20%; right:15%;">💊</div>
+<div class="sticker" style="top:50%; left:5%;">🩺</div>
+<div class="sticker" style="top:40%; right:5%;">🔬</div>
+<div class="sticker" style="bottom:10%; left:15%;">🧪</div>
+<div class="sticker" style="bottom:15%; right:10%;">🩹</div>
+<div class="sticker" style="bottom:5%; left:45%;">🦠</div>
+<div class="sticker" style="top:5%; right:45%;">⚕️</div>
+
+<div class="auth-container" id="auth-ui">
+
+    <div id="login-form" class="auth-card">
+        <div class="logo-area stagger" style="transition-delay:0.1s;">Medixo</div>
+        <form onsubmit="loginUser(event)">
+            <div class="form-group stagger" style="transition-delay:0.2s;">
+                <label>Neural Identity</label>
+                <input id="loginEmail" type="email" placeholder="e.g. jhon@gmail.com" required>
+            </div>
+            <div class="form-group stagger" style="transition-delay:0.3s;">
+                <label>Security Key</label>
+                <input id="loginPassword" type="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-auth stagger" style="transition-delay:0.4s;">
+                Initialize Login
+            </button>
+        </form>
+        <div class="switch-link stagger" style="transition-delay:0.5s;">
+            New Medic? <a href="#" onclick="switchForm()">Create Profile</a>
+        </div>
+    </div>
+
+    <div id="signup-form" class="auth-card hidden">
+        <div class="logo-area stagger">Medixo</div>
+        <form class="grid-2" onsubmit="registerUser(event)">
+            <div class="form-group full stagger"><label>Full Name</label><input type="text" id="regName" required></div>
+            <div class="form-group stagger"><label>Email</label><input type="email" id="regEmail" required></div>
+            <div class="form-group stagger"><label>Phone</label><input type="tel"></div>
+            <div class="form-group stagger"><label>Age</label><input type="number"></div>
+            <div class="form-group stagger"><label>Allergies</label><input type="text"></div>
+            <div class="form-group stagger"><label>Password</label><input type="password" id="regPass" required></div>
+            <div class="form-group stagger"><label>Confirm</label><input type="password" required></div>
+            <button type="submit" class="btn-auth full stagger">Register AI Profile</button>
+        </form>
+        <div class="switch-link stagger">
+            Already verified? <a href="#" onclick="switchForm()">Sign In</a>
+        </div>
+    </div>
+
+</div>
+
+<script>
+window.onload=()=>{
+    setTimeout(()=>{
+        document.getElementById('intro-overlay').style.transition='1s';
+        document.getElementById('intro-overlay').style.opacity='0';
+        const ui=document.getElementById('auth-ui');
+        ui.style.visibility='visible';
+        ui.classList.add('reveal');
+        setTimeout(()=>{
+            document.getElementById('intro-overlay').style.display='none';
+        },1000);
+    },3000);
+};
+
+function switchForm(){
+    const login=document.getElementById('login-form');
+    const signup=document.getElementById('signup-form');
+    const ui=document.getElementById('auth-ui');
+    ui.classList.remove('reveal');
+    setTimeout(()=>{
+        login.classList.toggle('hidden');
+        signup.classList.toggle('hidden');
+        ui.classList.add('reveal');
+    },400);
+}
+
+document.addEventListener('mousemove',(e)=>{
+    const x=(window.innerWidth/2-e.pageX)/50;
+    const y=(window.innerHeight/2-e.pageY)/50;
+    const card=document.querySelector('.auth-card:not(.hidden)');
+    if(card)card.style.transform=`rotateY(${x}deg) rotateX(${y}deg)`;
+});
+
+// १. साईनअप (Register) फंक्शन
+function registerUser(e) {
+    e.preventDefault();
+    
+    const name = document.getElementById("regName").value;
+    const email = document.getElementById("regEmail").value;
+    const password = document.getElementById("regPass").value;
+
+    let users = JSON.parse(localStorage.getItem("allUsers")) || [];
+
+    if (users.find(u => u.email === email)) {
+        alert("This email is already registered! Please sign in.");
+        return;
+    }
+
+    users.push({ name, email, password });
+    localStorage.setItem("allUsers", JSON.stringify(users));
+
+    alert("Profile created successfully! Now please log in");
+    switchForm(); 
+}
+
+// २. लॉगिन (Login) फंक्शन
+function loginUser(e) {
+    e.preventDefault();
+
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+
+    let users = JSON.parse(localStorage.getItem("allUsers")) || [];
+
+    // सिस्टिम चेक करेल की हा युजर आणि पासवर्ड बरोबर आहे का
+    const validUser = users.find(u => u.email === email && u.password === password);
+
+    if (validUser) {
+        localStorage.setItem("medixoUser", JSON.stringify(validUser));
+        window.location.href = "work.html";
+    } else {
+        alert("Invalid email or password. Please sign up to create a new account..");
+    }
+}
+</script>
+
+</body>
+</html>
